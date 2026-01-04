@@ -160,6 +160,9 @@ def chiedi_info_casa(codice):
         nome = input("Nome: ")
         cognome = input("Cognome: ")
         telefono = input("Telefono: ")
+        while telefono != 10:   # controllo se il numero di telefono è valido e poi proseguo
+            telefono = input("Telefono(10 cifre): ")
+
         proprietario = persona.Persona(nome, cognome, telefono)
 
         nuova_casa = casa.Casa(codice, prezzo, n_vani, mq, ascensore,\
