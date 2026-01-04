@@ -84,7 +84,7 @@ class Casa:
                f"Proprietario - {self.__proprietario}")
     
     def get_all_info(self): #metodo che restituisce tutte le info in una stringa separata da virgole
-        return str(self.__codice)+','+str((format(self.__prezzo),".2f"))+','+str(self.__n_vani)+','+\
+        return str(self.__codice)+','+str(format(self.__prezzo, ".2f"))+','+str(self.__n_vani)+','+\
                str(self.__mq)+','+str(self.__ascensore)+','+str(self.__condominio)+','+\
                str(self.__garage)+','+self.__indirizzo+','+str(self.__cap)+','+\
                self.__comune+','+self.__pv+','+self.__proprietario.get_all_info()

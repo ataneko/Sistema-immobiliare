@@ -1,7 +1,10 @@
 import casa
 import persona
 
+#Nome del file in cui salvare le case
 NOME_FILE = 'case.csv'
+
+#Lista di tutte le province disponibili 
 lista_pv=["AG", "AL", "AN", "AO", "AR", "AP", "AT", "AV", "BA", "BT",\
           "BL", "BN", "BG", "BI", "BO", "BZ", "BS", "BR", "CA", "CL",\
           "CB", "CE", "CT", "CZ", "CH", "CO", "CS", "CR", "KR", "CN",\
@@ -13,48 +16,62 @@ lista_pv=["AG", "AL", "AN", "AO", "AR", "AP", "AT", "AV", "BA", "BT",\
           "RN", "RM", "RO", "SA", "SS", "SV", "SI", "SR", "SO", "SU",\
           "TA", "TE", "TR", "TO", "TP", "TN", "TV", "TS", "UD", "VA",\
           "VE", "VB", "VC", "VR", "VV", "VI", "VT"]
+
+#funzione che salva il dizionario delle case in un file csv correttamente formattato usando il metodo get_all_info() della classe casa
 def salva_casa(dizionario):
+    print("=====================================")
+    print("Inizializzazione salvataggio database")
+    try:
+        with open(NOME_FILE, 'w') as file:
+            all_keys = dizionario.keys()
+            for chiave in all_keys:
+                line=dizionario[chiave].get_all_info()
+                file.write(line + '\n')
+            file.close()
+            print("Database salvato con successo!")
+            print("=====================================")
+    except Exception as e:
+        print("Errore durante il salvataggio:",e)
 
-    with open(NOME_FILE, 'w') as file:
-        all_keys = dizionario.keys()
-        for chiave in all_keys:
-            line=d[chiave].get_all_info()
-            file.write(line + '\n')
-        file.close()
-
+#questa funzione verrà chiamata almeno una volta ad inizializzazione programma 
 def carica_case(dizionario):
+    print("=====================================")
+    print("Caricamento case...")
     try:
         csv_file = open(NOME_FILE, 'r')
         for riga in csv_file:
             line_info=riga.rstrip('\n').split(',')
-            p=persona.Persona(line_info[11],line_info[12],line_info[13])
+            p=persona.Persona(line_info[11],line_info[12],line_info[13])  #gli index non sono arbitrari ma sono in ordine di scrittura nel file csv
+                    
             c=casa.Casa(line_info[0],float(line_info[1]),int(line_info[2]),\
-                        float(line_info[3]),line_info[4],\
-                        line_info[5],line_info[6],\
-                        line_info[7],line_info[8],line_info[9],\
-                        line_info[10],p)
+                        float(line_info[3]),line_info[4],line_info[5],\
+                        line_info[6],line_info[7],line_info[8],\
+                        line_info[9],line_info[10],p)
+
             dizionario[c.get_codice()]=c
         csv_file.close()
         print("Case caricate con successo!")
         print(">>> Case inserite:", len(dizionario),"<<<")
+        print("=====================================")
     except FileNotFoundError:
         print("Nessun file di case trovato. Si prega di aggiungere una casa.")
     except Exception as e:
         print("Errore durante il caricamento delle case:", e)
 
 def display_menu():
-    print("===== Gestione Case =====")
+    print("===== Gestionale Case =====")
     print("1. Aggiungi Casa")
     print("2. Visualizza Case")
     print("3. Salva Case su File")
     print("4. Carica Case da File")
-    print("5.Elimina Casa")
+    print("5. Elimina Casa")
     print("6. Esci")
     print("=========================")
     while True:
         try:
             selection = int(input("Seleziona un'opzione (1-6): "))
-            if 1 <= selection <= 5:
+            if 1 <= selection <= 6:
+                print()
                 return selection
             else:
                 print("Input non valido. Si prega di inserire un numero tra 1 e 6.")
@@ -132,7 +149,7 @@ def chiedi_info_casa(codice):
         n_vani = chiedi_numero("Inserisci il numero di vani: ", int)
         mq = chiedi_numero("Inserisci i metri quadri: ", float)
         ascensore = chiedi_s_n("La casa ha l'ascensore? (S/N): ")
-        condominio = chiedi_s_n("La casa ha il condominio? (S/N): ")
+        condominio = chiedi_s_n("La casa è un condominio? (S/N): ")
         garage = chiedi_s_n("La casa ha il garage? (S/N): ")
         indirizzo = input("Inserisci l'indirizzo della casa: ")
         cap = chiedi_cap()
@@ -154,6 +171,12 @@ def chiedi_info_casa(codice):
         return None
 
 def main():
+
+    print()
+    print("==============================================")
+    print(">>>Benvenuto nel sistema di gestione case!<<<")
+    print("==============================================")
+
     case_dict=dict()
     carica_case(case_dict)
     modifiche= False
@@ -167,7 +190,9 @@ def main():
                 nuova_casa = chiedi_info_casa(codice)
                 if nuova_casa:
                     case_dict[codice] = nuova_casa
+                    print("============================")
                     print("Casa aggiunta con successo!")
+                    print("============================")
                     modifiche = True
                 else:
                     print("Impossibile aggiungere la casa a causa di un errore.")
@@ -175,8 +200,12 @@ def main():
                 print("Errore: Il codice della casa esiste già. Si prega di utilizzare un codice univoco.")
 
         elif choice == VISUALIZZA:
-            for codici in case_dict:
-                print(case_dict[codici])
+            if len(case_dict):
+                for codici in case_dict:
+                    print(case_dict[codici])
+                    print("============================")
+            else:
+                print("Gestionale vuoto.")
         elif choice == SALVA:
             salva_casa(case_dict)
         elif choice == CARICA:
@@ -191,8 +220,13 @@ def main():
                 print("Errore: Codice della casa non trovato.")
             
         elif choice == ESCI:
+            if len(case_dict)>0 and modifiche == True:
+                print("Rilevate modifiche al sistema, salvataggio in corso...")
+                salva_casa(case_dict)
+                print("Salvataggio effettuato con successo!")
+                print("============================")
             print("Uscita dal programma.")
             break
 
-
-    
+if __name__ == "__main__":
+    main()
