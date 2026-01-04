@@ -58,19 +58,35 @@ def carica_case(dizionario):
     except Exception as e:
         print("Errore durante il caricamento delle case:", e)
 
+def cerca_casa_in_range(min,max,case):
+    print("=====================================")
+    print("Ricerca case nel range specificato...")
+    print()
+    if len(case):
+        for key in case:
+            if case[key].get_prezzo() >=min or case[key].get_prezzo()<=max:
+                print(case[key])
+                print("=====================================")
+        print("Ricerca completata.")
+    else:
+        print("Database vuoto, ricerca terminata.")
+
+    print("=====================================")
+
 def display_menu():
     print("===== Gestionale Case =====")
     print("1. Aggiungi Casa")
     print("2. Visualizza Case")
-    print("3. Salva Case su File")
-    print("4. Carica Case da File")
-    print("5. Elimina Casa")
-    print("6. Esci")
+    print("3. Ricerca in range di prezzo")
+    print("4. Salva Case su File")
+    print("5. Carica Case da File")
+    print("6. Elimina Casa")
+    print("7. Esci")
     print("=========================")
     while True:
         try:
             selection = int(input("Seleziona un'opzione (1-6): "))
-            if 1 <= selection <= 6:
+            if 1 <= selection <= 7:
                 print()
                 return selection
             else:
@@ -78,12 +94,14 @@ def display_menu():
         except ValueError:
             print("Input non valido. Si prega di inserire un numero")
 
+
 AGGIUNGI=1
 VISUALIZZA=2
-SALVA=3
-CARICA=4
-ELIMINA=5
-ESCI=6
+RICERCA = 3
+SALVA=4
+CARICA=5
+ELIMINA=6
+ESCI=7
 
 def chiedi_numero(prompt, tipo=float):
     valido = False
@@ -159,8 +177,9 @@ def chiedi_info_casa(codice):
         print("Inserisci le informazioni del proprietario:")
         nome = input("Nome: ")
         cognome = input("Cognome: ")
-        telefono = input("Telefono: ")
-        while telefono != 10:   # controllo se il numero di telefono è valido e poi proseguo
+        telefono = str(input("Telefono: "))
+
+        while len(telefono)!=10 :   # controllo se il numero di telefono è valido e poi proseguo
             telefono = input("Telefono(10 cifre): ")
 
         proprietario = persona.Persona(nome, cognome, telefono)
@@ -174,7 +193,6 @@ def chiedi_info_casa(codice):
         return None
 
 def main():
-
     print()
     print("==============================================")
     print(">>>Benvenuto nel sistema di gestione case!<<<")
@@ -209,6 +227,9 @@ def main():
                     print("============================")
             else:
                 print("Gestionale vuoto.")
+        elif choice == RICERCA:
+            min,max = chiedi_min_max()
+            cerca_casa_in_range(min,max,case_dict)
         elif choice == SALVA:
             salva_casa(case_dict)
         elif choice == CARICA:
@@ -226,8 +247,6 @@ def main():
             if len(case_dict)>0 and modifiche == True:
                 print("Rilevate modifiche al sistema, salvataggio in corso...")
                 salva_casa(case_dict)
-                print("Salvataggio effettuato con successo!")
-                print("============================")
             print("Uscita dal programma.")
             break
 
